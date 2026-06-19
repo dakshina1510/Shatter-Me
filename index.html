@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Urvashi — Shatter Me Universe</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Rajdhani:wght@300;400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#03020c;--deep:#0a0618;--surface:#150d2e;--layer:#1e1242;
+  --purple:#9333ea;--violet:#c084fc;--glow:#f0abfc;--electric:#7dd3fc;
+  --pink:#f9a8d4;--dusty:#f472b6;--rose:#fda4af;
+  --cream:#fefce8;--white:#faf5ff;--muted:rgba(240,171,252,0.8);
+  --bright:#ffffff;--accent:#38bdf8;
+  --red:rgba(248,113,113,0.9);--redborder:rgba(248,113,113,0.4);
+  --text-main:#f5f3ff;--text-soft:rgba(245,240,255,0.9);
+}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--text-main);font-family:'Cormorant Garamond',Georgia,serif;overflow-x:hidden;cursor:none}
+canvas#bgc{position:fixed;inset:0;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");pointer-events:none;z-index:1}
+
+/* CURSOR */
+#cdot{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--violet);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 12px var(--violet),0 0 24px rgba(168,85,247,0.4)}
+#cring{position:fixed;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(168,85,247,0.5);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .25s,height .25s,border-color .25s}
+#cspark{position:fixed;inset:0;pointer-events:none;z-index:9997}
+
+/* OVERLAY */
+#pgov{position:fixed;inset:0;background:var(--void);z-index:600;pointer-events:none;opacity:0;transition:opacity .5s}
+#pgov.on{opacity:1;pointer-events:auto}
+
+/* ══════════════════════════════
+   OPENING CINEMATIC
+══════════════════════════════ */
+#cinema{position:fixed;inset:0;z-index:900;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#cinema.out{animation:cinOut 1.4s ease forwards;pointer-events:none}
+@keyframes cinOut{to{opacity:0;transform:scale(1.01)}}
+.cin-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1.8s ease;padding:3rem 2rem;text-align:center}
+.cin-slide.active{opacity:1}
+.cin-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.cin-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(0,0,0,0.05),rgba(0,0,0,0.82))}
+.cin-text{position:relative;z-index:2;max-width:540px}
+.cin-label{font-family:'Rajdhani',sans-serif;font-size:.55rem;letter-spacing:.5em;text-transform:uppercase;color:rgba(125,211,252,.6);margin-bottom:1.5rem;opacity:0;animation:fadeU .8s ease .5s forwards}
+.cin-headline{font-size:clamp(1.6rem,4.5vw,3.2rem);font-weight:300;line-height:1.15;color:var(--bright);opacity:0;animation:fadeU 1.2s ease 1s forwards;text-shadow:0 0 60px rgba(168,85,247,.3)}
+.cin-headline em{font-style:italic;color:rgba(192,132,252,.9)}
+.cin-body{font-size:clamp(.88rem,1.8vw,1.05rem);font-style:italic;color:rgba(220,210,240,.7);line-height:2.1;margin-top:1.5rem;max-width:440px;opacity:0;animation:fadeU .9s ease 1.6s forwards}
+.cin-quote{font-size:clamp(.95rem,2.2vw,1.25rem);font-style:italic;color:rgba(254,252,235,.75);border-left:1px solid rgba(192,132,252,.35);padding-left:1.4rem;text-align:left;opacity:0;animation:fadeU 1s ease 1.2s forwards;line-height:2}
+.cin-attr{font-family:'Rajdhani',sans-serif;font-size:.58rem;letter-spacing:.28em;color:rgba(192,132,252,.35);text-transform:uppercase;margin-top:1rem;opacity:0;animation:fadeU .6s ease 1.8s forwards}
+.bg-asylum{background:linear-gradient(160deg,#04020a 0%,#0e0320 45%,#060416 75%,#020108 100%)}
+.bg-world{background:linear-gradient(135deg,#020608 0%,#081424 35%,#0e0618 70%,#030210 100%)}
+.bg-touch{background:linear-gradient(160deg,#050112 0%,#160530 55%,#06080e 100%)}
+.bg-warner{background:linear-gradient(150deg,#020308 0%,#070e20 42%,#100622 82%,#020108 100%)}
+.bg-ignite{background:linear-gradient(140deg,#080210 0%,#1a0520 55%,#060610 100%)}
+.cin-progress{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;gap:.6rem;z-index:10}
+.cin-dot{width:4px;height:4px;border-radius:50%;border:1px solid rgba(168,85,247,.4);background:transparent;transition:all .6s}
+.cin-dot.lit{background:rgba(168,85,247,.6);border-color:var(--glow)}
+.cin-skip{position:absolute;bottom:2.5rem;right:2rem;font-family:'Rajdhani',sans-serif;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(216,180,254,.2);cursor:pointer;z-index:10;transition:color .4s;border:none;background:none}
+.cin-skip:hover{color:rgba(216,180,254,.5)}
+.cin-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+
+/* ══════════════════════════════
+   SILENCE LAYER — full UI fade
+══════════════════════════════ */
+body.silence #frame-objects,
+body.silence #mono,
+body.silence #ticker,
+body.silence #music-player,
+body.silence #e7lock{
+  opacity:0 !important;
+  pointer-events:none !important;
+  transition:opacity 1.5s ease !important;
+}
+body.silence canvas#bgc{opacity:0;transition:opacity 2s ease}
+#silence-overlay{
+  position:fixed;inset:0;z-index:8;
+  background:var(--void);
+  opacity:0;pointer-events:none;
+  transition:opacity 1.5s ease;
+}
+body.silence #silence-overlay{opacity:.85}
+#breakdown{
+  position:fixed;inset:0;z-index:850;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--void);
+  text-align:center;padding:3rem;
+}
+#breakdown.active{display:flex}
+.bd-line{
+  font-size:clamp(1rem,2.5vw,1.4rem);
+  font-style:italic;color:rgba(240,234,255,.7);
+  line-height:2.4;opacity:0;
+  animation:fadeU 1.2s ease forwards;
+  max-width:480px;
+}
+.bd-line:nth-child(1){animation-delay:.5s}
+.bd-line:nth-child(2){animation-delay:2s}
+.bd-line:nth-child(3){animation-delay:3.5s;color:rgba(240,234,255,.4);font-size:clamp(.8rem,1.5vw,1rem)}
+.bd-no-games{
+  font-size:clamp(1.8rem,5vw,3.5rem);font-weight:300;
+  color:var(--bright);opacity:0;
+  animation:fadeU 1.5s ease 5.5s forwards;
+  margin-top:2rem;
+}
+.bd-continue{
+  opacity:0;animation:fadeU .8s ease 7.5s forwards;
+  margin-top:3rem;
+  font-family:'Rajdhani',sans-serif;font-size:.6rem;letter-spacing:.4em;
+  text-transform:uppercase;color:rgba(240,171,252,.35);
+  cursor:pointer;background:none;border:none;transition:color .3s;
+}
+.bd-continue:hover{color:var(--glow)}
+
+#frame-objects{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.fobj{
+  position:absolute;cursor:pointer!important;pointer-events:auto;
+  font-size:clamp(1.1rem,2vw,1.5rem);
+  color:rgba(168,85,247,.45);
+  transition:color .3s,transform .3s,text-shadow .3s;
+  user-select:none;
+  animation:objFloat var(--dur,6s) ease-in-out var(--delay,0s) infinite;
+}
+.fobj:hover{color:var(--glow);transform:scale(1.4)!important;text-shadow:0 0 20px var(--violet),0 0 40px rgba(168,85,247,.5)}
+@keyframes objFloat{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(var(--bob,-8px)) rotate(var(--rot,0deg))}}
+
+/* QUOTE POPUP */
+#quote-popup{
+  position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);z-index:400;
+  max-width:min(480px,90vw);width:100%;
+  background:rgba(10,5,28,.95);border:1px solid rgba(168,85,247,.45);
+  padding:1.8rem 2rem;
+  opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;
+  transform:translateX(-50%) translateY(12px);
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 40px rgba(0,0,0,.6),0 0 40px rgba(168,85,247,.1);
+}
+#quote-popup.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+#quote-popup-text{font-size:1.05rem;font-style:italic;color:var(--cream);line-height:1.9}
+#quote-popup-src{font-family:'Rajdhani',sans-serif;font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--electric);margin-top:.8rem}
+#quote-popup-close{position:absolute;top:.7rem;right:.9rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;font-family:'Rajdhani',sans-serif}
+#quote-popup-close:hover{color:var(--white)}
+
+/* ══════════════════════════════
+   TICKER
+══════════════════════════════ */
+#ticker{position:fixed;bottom:0;left:0;right:0;z-index:300;background:rgba(3,2,12,.95);border-top:1px solid rgba(248,113,113,.2);padding:.38rem 0;overflow:hidden;backdrop-filter:blur(4px)}
+#ticker-inner{display:flex;white-space:nowrap;animation:tickScroll 55s linear infinite}
+#ticker-inner span{font-family:'Rajdhani',sans-serif;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;padding:0 2.5rem}
+.t-red{color:rgba(248,113,113,.7)}.t-blue{color:rgba(125,211,252,.55)}.t-pink{color:rgba(249,168,212,.65)}
+@keyframes tickScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ══════════════════════════════
+   LIVE MONOLOGUE
+══════════════════════════════ */
+#mono{position:fixed;top:50%;right:1.8rem;transform:translateY(-50%);z-index:50;max-width:180px;pointer-events:none;display:none}
+.mono-l{font-family:'Cormorant Garamond',serif;font-size:.72rem;font-style:italic;color:rgba(216,180,254,.2);line-height:2;text-align:right;transition:all .5s}
+.mono-l.strike{text-decoration:line-through;text-decoration-color:rgba(168,85,247,.35);color:rgba(216,180,254,.12)}
+
+/* ══════════════════════════════
+   NAV / BACK BUTTON
+══════════════════════════════ */
+#backBtn{position:fixed;top:1rem;left:1.5rem;z-index:300;font-family:'Rajdhani',sans-serif;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(240,171,252,.7);cursor:pointer;background:rgba(3,2,12,.8);border:1px solid rgba(168,85,247,.3);padding:.5rem 1.2rem;transition:all .3s;display:none;backdrop-filter:blur(8px)}
+#backBtn:hover{color:var(--bright);border-color:var(--violet);box-shadow:0 0 20px rgba(168,85,247,.2)}
+#backBtn.show{display:block}
+
+/* HIDDEN UNLOCK */
+#e7lock{position:fixed;bottom:4.2rem;right:1.5rem;z-index:200;font-family:'Rajdhani',sans-serif;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(216,180,254,.12);transition:all .5s}
+#e7lock.unlocked{color:var(--glow);cursor:pointer;text-shadow:0 0 20px rgba(192,132,252,.5);animation:e7pulse 2s ease-in-out infinite}
+@keyframes e7pulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* ══════════════════════════════
+   MUSIC PLAYER
+══════════════════════════════ */
+#music-player{
+  position:fixed;bottom:4.5rem;left:1.5rem;z-index:250;
+  display:flex;align-items:center;gap:.5rem;
+  background:rgba(3,2,12,.8);border:1px solid rgba(168,85,247,.25);
+  padding:.4rem .9rem .4rem .6rem;backdrop-filter:blur(8px);
+  border-radius:2px;transition:border-color .3s;
+}
+#music-player:hover{border-color:rgba(168,85,247,.5)}
+#music-btn{background:none;border:none;cursor:pointer;color:rgba(192,132,252,.7);font-size:.9rem;line-height:1;padding:.1rem;transition:color .3s}
+#music-btn:hover{color:var(--glow)}
+#music-btn.playing{color:var(--glow);animation:musicPulse 1.5s ease-in-out infinite}
+#music-label{font-family:'Rajdhani',sans-serif;font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(168,85,247,.4)}
+@keyframes musicPulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* ══════════════════════════════
+   SCREENS
+══════════════════════════════ */
+.screen{display:none;min-height:100vh;position:relative;z-index:10}
+.screen.active{display:block}
+#home{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100vh;padding:2rem 2rem 5rem;position:relative;z-index:10}
+#home.active{display:flex}
+
+.smap{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='360' viewBox='0 0 500 360'%3E%3Cg fill='none' stroke='rgba(168,85,247,0.05)' stroke-width='0.6'%3E%3Crect x='20' y='20' width='200' height='140'/%3E%3Crect x='260' y='20' width='220' height='140'/%3E%3Crect x='20' y='200' width='130' height='140'/%3E%3Crect x='190' y='200' width='290' height='140'/%3E%3Cline x1='0' y1='180' x2='500' y2='180'/%3E%3Cline x1='250' y1='0' x2='250' y2='360'/%3E%3Ccircle cx='250' cy='180' r='50'/%3E%3Ccircle cx='250' cy='180' r='100'/%3E%3C/g%3E%3Cg fill='rgba(56,189,248,0.035)' font-family='monospace' font-size='9'%3E%3Ctext x='25' y='36'%3ESECTOR 1%3C/text%3E%3Ctext x='265' y='36'%3ESECTOR 45%3C/text%3E%3Ctext x='25' y='216'%3ESECTOR 19%3C/text%3E%3Ctext x='195' y='216'%3ESECTOR 14%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:repeat;background-size:500px 360px}
+
+/* HOME */
+.h-eyebrow{font-family:'Rajdhani',sans-serif;font-size:.7rem;letter-spacing:.5em;text-transform:uppercase;color:var(--electric);opacity:0;animation:fadeU .9s ease .4s forwards}
+.h-pre{font-family:'Rajdhani',sans-serif;font-size:clamp(.7rem,1.5vw,.85rem);font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:rgba(240,171,252,.55);margin:.4rem 0;opacity:0;animation:fadeU .9s ease .8s forwards}
+.h-name{font-size:clamp(3.5rem,10vw,8rem);font-weight:300;line-height:.9;letter-spacing:.06em;color:var(--bright);opacity:0;animation:fadeU 1.1s ease 1.2s forwards;text-shadow:0 0 60px rgba(168,85,247,.4)}
+.h-sub{font-size:1.05rem;font-style:italic;color:var(--text-soft);max-width:420px;margin-top:1.5rem;line-height:2;opacity:0;animation:fadeU .9s ease 1.8s forwards}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;max-width:700px;width:100%;margin-top:3.5rem;opacity:0;animation:fadeU .9s ease 2.2s forwards}
+.hcard{border:1px solid rgba(168,85,247,.25);background:rgba(15,8,35,.7);padding:1.8rem 1.5rem;cursor:pointer;transition:all .4s;text-align:left;position:relative;overflow:hidden;backdrop-filter:blur(6px)}
+.hcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(168,85,247,.08),transparent);opacity:0;transition:opacity .4s}
+.hcard:hover{border-color:rgba(168,85,247,.6);transform:translateY(-3px);box-shadow:0 8px 30px rgba(168,85,247,.12)}
+.hcard:hover::before{opacity:1}
+.hcard.done{border-color:rgba(192,132,252,.4)}
+.hcard.done::after{content:'✦';position:absolute;top:1rem;right:1rem;font-size:.65rem;color:var(--glow)}
+.hnum{font-family:'Rajdhani',sans-serif;font-size:.55rem;letter-spacing:.5em;text-transform:uppercase;color:var(--electric);margin-bottom:.75rem}
+.htitle{font-size:1.25rem;font-weight:300;color:var(--bright);line-height:1.3;margin-bottom:.5rem}
+.htitle em{font-style:italic;color:var(--glow)}
+.hdesc{font-family:'Rajdhani',sans-serif;font-size:.78rem;color:rgba(216,180,254,.65);line-height:1.7}
+.harr{position:absolute;bottom:1.2rem;right:1.2rem;font-family:'Rajdhani',sans-serif;font-size:.7rem;color:rgba(168,85,247,.4);transition:all .3s}
+.hcard:hover .harr{color:var(--glow);transform:translateX(3px)}
+.uhint{font-family:'Rajdhani',sans-serif;font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(216,180,254,.15);margin-top:2rem;opacity:0;animation:fadeU .6s ease 2.8s forwards}
+
+/* ══════════════════════════════
+   SHARED SECTION STYLES
+══════════════════════════════ */
+.swrap{max-width:800px;margin:0 auto;padding:8rem 2rem 6rem;position:relative;z-index:2}
+.seyebrow{font-family:'Rajdhani',sans-serif;font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;color:var(--electric);margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem}
+.seyebrow::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--electric),transparent)}
+.stitle{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:300;line-height:1.1;margin-bottom:.5rem;color:var(--bright)}
+.stitle em{font-style:italic;color:var(--violet)}
+.ssub{font-family:'Rajdhani',sans-serif;font-size:.82rem;color:rgba(216,180,254,.65);line-height:1.7;margin:1rem 0 2.5rem}
+
+/* ANIMATIONS */
+@keyframes fadeU{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeI{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* BUTTONS */
+.btn{font-family:'Rajdhani',sans-serif;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;padding:.82rem 2rem;border:1px solid rgba(168,85,247,.4);background:transparent;color:var(--muted);cursor:pointer;transition:all .35s}
+.btn:hover{border-color:var(--violet);color:var(--bright);transform:translateY(-2px)}
+.btn.primary{border-color:rgba(168,85,247,.65);color:var(--glow)}
+.btn.primary:hover{border-color:var(--glow);color:var(--bright);box-shadow:0 0 20px rgba(168,85,247,.2)}
+.hl{color:var(--dusty)}.strike{text-decoration:line-through;text-decoration-color:rgba(168,85,247,.3);color:rgba(216,180,254,.4)}
+
+/* ══════════════════════════════
+   THE REESTABLISHMENT DOSSIER
+══════════════════════════════ */
+.dwrap{max-width:720px;margin:0 auto;padding:8rem 2rem 6rem;font-family:'Rajdhani',sans-serif}
+.dhdr{border:2px solid rgba(255,80,80,.7);padding:1.5rem 2rem;background:rgba(255,60,60,.06)}
+.dstamp{font-size:.6rem;letter-spacing:.6em;text-transform:uppercase;color:rgba(255,120,120,.95);margin-bottom:.5rem;font-weight:700}
+.dtitle{font-size:2.4rem;letter-spacing:.3em;text-transform:uppercase;color:#ff6060;font-weight:800;text-shadow:0 0 20px rgba(255,80,80,.4)}
+.dbody{border:1px solid rgba(255,80,80,.25);border-top:none;padding:2rem}
+.dfield{display:grid;grid-template-columns:190px 1fr;gap:1rem;padding:.9rem 0;border-bottom:1px solid rgba(255,80,80,.1);align-items:start}
+.dkey{font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,140,140,.95);font-weight:700}
+.dval{font-size:.95rem;color:#f0e8ff;letter-spacing:.04em;line-height:1.7;font-weight:500}
+.dval.red{background:rgba(255,60,60,.88);color:rgba(255,60,60,.88);cursor:pointer;transition:all .6s;user-select:none;border-radius:2px}
+.dval.red.rev{background:transparent;color:#ffd6f0;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;font-weight:400;text-shadow:0 0 15px rgba(255,150,200,.2)}
+.dval.red::after{content:'▓▓▓ click to reveal ▓▓▓';font-size:.58rem;letter-spacing:.15em;color:rgba(255,100,100,.6);display:block;margin-top:.2rem;font-family:'Rajdhani',sans-serif}
+.dval.red.rev::after{display:none}
+.dsec{font-size:.62rem;letter-spacing:.5em;text-transform:uppercase;color:rgba(255,140,140,.95);padding:1.4rem 0 .6rem;border-bottom:2px solid rgba(255,80,80,.2);margin-bottom:.5rem;font-weight:700}
+.tbar-w{margin:1rem 0}
+.tbar-l{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,140,140,.9);margin-bottom:.5rem;font-weight:600}
+.tbar{height:4px;background:rgba(255,80,80,.12);border-radius:2px}
+.tbar-f{height:100%;background:linear-gradient(90deg,rgba(255,80,80,.6),#ff4444);width:0;transition:width 1.5s ease;border-radius:2px;box-shadow:0 0 8px rgba(255,80,80,.4)}
+.dftr{margin-top:1.5rem;padding:1rem;border:1px solid rgba(255,80,80,.2);text-align:center;font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,120,120,.45);font-weight:600}
+
+/* ══════════════════════════════
+   THE LETTER — JOURNAL PAGES
+══════════════════════════════ */
+#exp4letter{background:var(--void);min-height:100vh;display:none;align-items:center;justify-content:center;flex-direction:column;padding:6rem 2rem 5rem}
+#exp4letter.active{display:flex}
+#exp6-inner{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:2rem}
+.e6-counter{font-family:'Rajdhani',sans-serif;font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;color:rgba(240,171,252,.45);align-self:flex-start;margin-left:.5rem}
+.e6-paper{
+  position:relative;width:100%;
+  background:rgba(10,5,22,.92);
+  border:1px solid rgba(192,132,252,.3);
+  padding:3rem 3rem 3rem 5rem;
+  min-height:300px;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(168,85,247,.06);
+}
+.e6-ruled{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,transparent,transparent 34px,rgba(168,85,247,.07) 34px,rgba(168,85,247,.07) 35px);
+}
+.e6-margin-line{position:absolute;left:3.8rem;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(240,171,252,.18),transparent);pointer-events:none}
+.e6-content{position:relative;z-index:2;min-height:220px}
+.e6-line{
+  display:block;
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1rem,2.2vw,1.25rem);
+  font-style:italic;
+  color:rgba(254,252,235,.88);
+  line-height:2.18;
+  opacity:0;
+  animation:e6LineIn .7s ease forwards;
+}
+.e6-line.bold{font-weight:400;color:#fff}
+.e6-line.large{font-size:clamp(1.2rem,3vw,1.6rem);color:var(--cream)}
+.e6-line.small{font-size:.88rem;color:rgba(240,171,252,.6);font-style:normal;font-family:'Rajdhani',sans-serif;letter-spacing:.05em}
+.e6-line.pink{color:var(--dusty)}
+.e6-line.electric{color:var(--electric)}
+.e6-line.indent{padding-left:1.5rem}
+.e6-line.space-before{margin-top:.8rem}
+.e6-strike{
+  text-decoration:line-through;
+  text-decoration-color:rgba(240,171,252,.4);
+  color:rgba(240,171,252,.35);
+  font-style:italic;
+}
+.e6-hl{color:var(--dusty);font-style:italic}
+.e6-line:nth-child(1){animation-delay:.15s}
+.e6-line:nth-child(2){animation-delay:.45s}
+.e6-line:nth-child(3){animation-delay:.75s}
+.e6-line:nth-child(4){animation-delay:1.05s}
+.e6-line:nth-child(5){animation-delay:1.35s}
+.e6-line:nth-child(6){animation-delay:1.65s}
+.e6-line:nth-child(7){animation-delay:1.95s}
+.e6-line:nth-child(8){animation-delay:2.25s}
+.e6-line:nth-child(9){animation-delay:2.55s}
+.e6-line:nth-child(10){animation-delay:2.85s}
+@keyframes e6LineIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.e6-nav{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 .25rem}
+.e6-nav-btn{font-family:'Rajdhani',sans-serif;font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(240,171,252,.45);background:none;border:none;cursor:pointer;transition:color .3s;padding:.4rem .6rem}
+.e6-nav-btn:hover{color:var(--glow)}
+.e6-nav-btn:disabled{opacity:.15;cursor:default}
+.e6-next-btn{color:var(--glow);border:1px solid rgba(192,132,252,.35);padding:.5rem 1.2rem}
+.e6-next-btn:hover{color:#fff;border-color:var(--glow)}
+.e6-prog-dots{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;max-width:320px}
+.e6-pd{width:5px;height:5px;border-radius:50%;background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.4);transition:all .3s}
+.e6-pd.lit{background:var(--violet);box-shadow:0 0 6px var(--violet)}
+.e6-pd.cur{background:var(--glow);border-color:var(--glow);transform:scale(1.3)}
+.e6-final{display:none;text-align:center;animation:fadeU 1s ease forwards}
+.e6-final.show{display:block}
+.e6-final-pre{font-family:'Rajdhani',sans-serif;font-size:.7rem;letter-spacing:.5em;text-transform:uppercase;color:rgba(240,171,252,.5);margin-bottom:1rem}
+.e6-final-big{font-size:clamp(3rem,9vw,7rem);font-weight:300;line-height:.95;color:var(--bright);text-shadow:0 0 60px rgba(168,85,247,.5)}
+.e6-final-big em{font-style:italic;color:var(--dusty);display:block}
+.e6-final-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:3rem}
+
+/* ══════════════════════════════
+   HIDDEN ENDING
+══════════════════════════════ */
+#exp7{background:var(--void);display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+#exp7.active{display:flex}
+.e7l{font-size:clamp(.95rem,2.2vw,1.25rem);font-style:italic;color:rgba(237,233,254,.85);line-height:2.2;max-width:580px;opacity:0;animation:fadeU .9s ease forwards}
+.e7l:nth-child(2){animation-delay:.3s}.e7l:nth-child(3){animation-delay:1s}.e7l:nth-child(4){animation-delay:1.8s}
+.e7l:nth-child(5){animation-delay:2.6s}.e7l:nth-child(6){animation-delay:3.4s}.e7l:nth-child(7){animation-delay:4.2s}
+.e7l.pk{color:var(--dusty)}
+.e7final{font-size:clamp(2rem,5vw,4.5rem);font-style:italic;color:var(--dusty);opacity:0;animation:fadeU 1.2s ease 5.5s forwards;margin-top:2rem}
+.e7eye{font-family:'Rajdhani',sans-serif;font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;color:var(--electric);margin-bottom:3rem;opacity:0;animation:fadeU .6s ease .1s forwards}
+
+@media(max-width:600px){
+  .dfield{grid-template-columns:110px 1fr}
+  #mono{display:none!important}
+  .fobj{font-size:.9rem}
+}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div id="pgov"></div>
+<div id="cdot"></div>
+<div id="cring"></div>
+<svg id="cspark" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9997"></svg>
+
+<!-- ══ OPENING CINEMATIC ══ -->
+<div id="cinema">
+  <div class="cin-slide active" id="cs0">
+    <div class="cin-bg bg-asylum"></div>
+    <div class="cin-vignette"></div>
+    <div class="cin-deco">
+      <svg width="100%" height="100%" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:.1">
+        <line x1="200" y1="0" x2="185" y2="600" stroke="rgba(168,85,247,0.6)" stroke-width="0.4"/>
+        <line x1="750" y1="0" x2="768" y2="600" stroke="rgba(56,189,248,0.4)" stroke-width="0.4"/>
+        <circle cx="500" cy="300" r="220" fill="none" stroke="rgba(168,85,247,0.12)" stroke-width="0.5"/>
+        <circle cx="500" cy="300" r="380" fill="none" stroke="rgba(168,85,247,0.06)" stroke-width="0.5"/>
+      </svg>
+    </div>
+    <div class="cin-text">
+      <p class="cin-label">somewhere in the dark</p>
+      <h1 class="cin-headline">Shatter<em>Me</em></h1>
+    </div>
+  </div>
+  <div class="cin-slide" id="cs1">
+    <div class="cin-bg bg-asylum"></div>
+    <div class="cin-vignette"></div>
+    <div class="cin-deco">
+      <svg width="100%" height="100%" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:.15">
+        <rect x="120" y="60" width="760" height="480" fill="none" stroke="rgba(168,85,247,0.18)" stroke-width="0.5"/>
+        <line x1="350" y1="60" x2="350" y2="540" stroke="rgba(56,189,248,0.15)" stroke-width="0.4"/>
+        <line x1="650" y1="60" x2="650" y2="540" stroke="rgba(56,189,248,0.15)" stroke-width="0.4"/>
+        <text x="500" y="28" text-anchor="middle" fill="rgba(248,113,113,0.3)" font-family="monospace" font-size="8">CELL 241 · WING D · DAY 264</text>
+      </svg>
+    </div>
+    <div class="cin-text">
+      <p class="cin-label">264 days</p>
+      <h2 class="cin-headline">No sunlight.<br><em>No voices.</em></h2>
+      <blockquote class="cin-quote">Just the sound of my own thoughts.</blockquote>
+    </div>
+  </div>
+  <div class="cin-slide" id="cs2">
+    <div class="cin-bg bg-touch"></div>
+    <div class="cin-vignette"></div>
+    <div class="cin-deco">
+      <svg width="100%" height="100%" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:.2">
+        <circle cx="500" cy="300" r="6" fill="rgba(192,132,252,0.9)"/>
+        <circle cx="500" cy="300" r="25" fill="none" stroke="rgba(192,132,252,0.5)" stroke-width="0.8"/>
+        <circle cx="500" cy="300" r="75" fill="none" stroke="rgba(192,132,252,0.25)" stroke-width="0.5"/>
+        <circle cx="500" cy="300" r="155" fill="none" stroke="rgba(192,132,252,0.14)" stroke-width="0.4"/>
+        <circle cx="500" cy="300" r="260" fill="none" stroke="rgba(192,132,252,0.07)" stroke-width="0.4"/>
+      </svg>
+    </div>
+    <div class="cin-text">
+      <p class="cin-label">the gift · the curse</p>
+      <h2 class="cin-headline">She could not<br><em>be touched.</em></h2>
+      <blockquote class="cin-quote">I am not insane. I am not dangerous.<br>I am <span style="text-decoration:line-through;color:rgba(192,132,252,.4)">nothing</span> more than they believe.</blockquote>
+    </div>
+  </div>
+  <div class="cin-slide" id="cs3">
+    <div class="cin-bg bg-warner"></div>
+    <div class="cin-vignette"></div>
+    <div class="cin-deco">
+      <svg width="100%" height="100%" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:.12">
+        <line x1="500" y1="0" x2="500" y2="600" stroke="rgba(125,211,252,0.4)" stroke-width="0.4"/>
+        <rect x="200" y="100" width="600" height="400" fill="none" stroke="rgba(125,211,252,0.1)" stroke-width="0.4"/>
+      </svg>
+    </div>
+    <div class="cin-text">
+      <p class="cin-label">sector 45</p>
+      <h2 class="cin-headline">He looked at her<br><em>like she was human.</em></h2>
+      <blockquote class="cin-quote">That was new.</blockquote>
+    </div>
+  </div>
+  <div class="cin-slide" id="cs4">
+    <div class="cin-bg bg-ignite"></div>
+    <div class="cin-vignette"></div>
+    <div class="cin-deco">
+      <svg width="100%" height="100%" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;opacity:.12">
+        <circle cx="500" cy="300" r="280" fill="none" stroke="rgba(232,121,160,0.2)" stroke-width="0.5"/>
+      </svg>
+    </div>
+    <div class="cin-text">
+      <p class="cin-label">this is for someone</p>
+      <h2 class="cin-headline">something was<br><em>left here.</em></h2>
+      <p class="cin-body">Find it slowly.<br>That's the only way it works.</p>
+    </div>
+  </div>
+  <div class="cin-progress" id="cinProg">
+    <div class="cin-dot lit" id="cdot0"></div><div class="cin-dot" id="cdot1"></div>
+    <div class="cin-dot" id="cdot2"></div><div class="cin-dot" id="cdot3"></div>
+    <div class="cin-dot" id="cdot4"></div>
+  </div>
+  <button class="cin-skip" onclick="skipCinema()">Skip ✦</button>
+</div>
+
+<!-- SILENCE OVERLAY -->
+<div id="silence-overlay"></div>
+
+<!-- BREAKDOWN MOMENT -->
+<div id="breakdown">
+  <p class="bd-line">Wait.</p>
+  <p class="bd-line">Something needs to be said without<br>any of the decoration.</p>
+  <p class="bd-line">No UI. No particles. No soundtrack.<br>Just this.</p>
+  <p class="bd-no-games">No more games.</p>
+  <button class="bd-continue" onclick="endBreakdown()">I'm ready ▸</button>
+</div>
+
+<!-- QUOTE POPUP -->
+<div id="quote-popup">
+  <button id="quote-popup-close" onclick="closeQuote()">✕</button>
+  <p id="quote-popup-text"></p>
+  <p id="quote-popup-src"></p>
+</div>
+
+<!-- MUSIC PLAYER -->
+<div id="music-player">
+  <button id="music-btn" onclick="toggleMusic()" title="Toggle ambient music">
+    <span id="music-icon">♪</span>
+  </button>
+  <span id="music-label">ambient</span>
+</div>
+
+<!-- TICKER -->
+<div id="ticker">
+  <div id="ticker-inner">
+    <span class="t-red">⬡ REESTABLISHMENT SECTOR 45 BROADCAST</span><span class="t-blue">· ALL UNNATURALS REPORT TO COMMANDER ·</span><span class="t-pink">· SUBJECT: URVASHI GIRI · STATUS: UNCONTAINED · THREAT: EXTRAORDINARY ·</span><span class="t-red">· DAY 264 · NO PROGRESS IN CONTAINMENT ·</span><span class="t-blue">· ABILITY: MAKES PEOPLE FEEL SEEN · CLASSIFIED: IRREPLICABLE ·</span><span class="t-pink">· 18 YEARS ACTIVE · 11 BOOKS · ZERO SIGNS OF STOPPING ·</span><span class="t-red">· SECTOR 19 CONFIRMS SHE IS STILL READING ·</span><span class="t-blue">· THIS UNIVERSE WAS BUILT FOR HER ·</span><span class="t-pink">· HAPPY ANNIVERSARY URVASHI · WE LOVE YOU ·</span>
+    <span class="t-red">⬡ REESTABLISHMENT SECTOR 45 BROADCAST</span><span class="t-blue">· ALL UNNATURALS REPORT TO COMMANDER ·</span><span class="t-pink">· SUBJECT: URVASHI GIRI · STATUS: UNCONTAINED · THREAT: EXTRAORDINARY ·</span><span class="t-red">· DAY 264 · NO PROGRESS IN CONTAINMENT ·</span><span class="t-blue">· ABILITY: MAKES PEOPLE FEEL SEEN · CLASSIFIED: IRREPLICABLE ·</span><span class="t-pink">· 18 YEARS ACTIVE · 11 BOOKS · ZERO SIGNS OF STOPPING ·</span><span class="t-red">· SECTOR 19 CONFIRMS SHE IS STILL READING ·</span><span class="t-blue">· THIS UNIVERSE WAS BUILT FOR HER ·</span><span class="t-pink">· HAPPY ANNIVERSARY URVASHI · WE LOVE YOU ·</span>
+  </div>
+</div>
+
+<!-- FLOATING FRAME OBJECTS -->
+<div id="frame-objects"></div>
+
+<!-- LIVE MONOLOGUE -->
+<div id="mono">
+  <p class="mono-l" id="m1"></p><p class="mono-l" id="m2"></p><p class="mono-l" id="m3"></p>
+</div>
+
+<!-- HIDDEN UNLOCK -->
+<div id="e7lock" onclick="goE7()">✦ hidden experience</div>
+
+<!-- BACK BUTTON -->
+<button id="backBtn" onclick="goBack()">↩ Menu</button>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="home" class="screen">
+  <div class="smap"></div>
+  <p class="h-eyebrow">Sector 45 · Day 264 · Eyes Only</p>
+  <p class="h-pre">BUILT ENTIRELY FOR</p>
+  <h1 class="h-name">URVASHI</h1>
+  <p class="h-sub">Enter carefully.<br>Not everything reveals itself at once.</p>
+  <div class="hub-grid">
+    <div class="hcard" id="c-exp4" onclick="go('exp4')"><p class="hnum">I</p><h3 class="htitle">The <em>Reestablishment</em> File</h3><p class="hdesc">Classified. Redacted. There is a dossier with your name on it. You are allowed to look.</p><span class="harr">✦ enter</span></div>
+    <div class="hcard" id="c-exp6" onclick="go('exp4letter')"><p class="hnum">II</p><h3 class="htitle">Something I <em>Need to Tell You</em></h3><p class="hdesc">Not a quiz. Not a game. A letter — written in the only language that belongs to this world.</p><span class="harr">✦ enter</span></div>
+  </div>
+  <p class="uhint">complete both to unlock something hidden</p>
+  <div style="height:3.5rem"></div>
+</div>
+
+<!-- ═══════════ THE REESTABLISHMENT DOSSIER ═══════════ -->
+<div class="screen" id="exp4">
+  <div class="dwrap">
+    <div style="font-family:'Rajdhani',sans-serif;font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;color:rgba(248,113,113,.65);margin-bottom:1.5rem">The Reestablishment Archive</div>
+    <div class="dhdr"><p class="dstamp">The Reestablishment · Sector 45 · Classified Eyes Only</p><p class="dtitle">Urvashi Giri</p></div>
+    <div class="dbody">
+      <p class="dsec">Subject Identification</p>
+      <div class="dfield"><span class="dkey">Full Name</span><span class="dval">Urvashi Giri</span></div>
+      <div class="dfield"><span class="dkey">Classification</span><span class="dval">Unnatural — Tier Omega</span></div>
+      <div class="dfield"><span class="dkey">Years Active</span><span class="dval">18 years under surveillance</span></div>
+      <div class="dfield"><span class="dkey">Known Alliances</span><span class="dval">One loyal operative. Has read all 11 books. Threat level: high.</span></div>
+      <p class="dsec">Threat Assessment</p>
+      <div class="tbar-w"><p class="tbar-l">Emotional intelligence</p><div class="tbar"><div class="tbar-f" data-w="92"></div></div></div>
+      <div class="tbar-w"><p class="tbar-l">Ability to make people feel seen</p><div class="tbar"><div class="tbar-f" data-w="98"></div></div></div>
+      <div class="tbar-w"><p class="tbar-l">Loyalty under pressure</p><div class="tbar"><div class="tbar-f" data-w="100"></div></div></div>
+      <div class="tbar-w"><p class="tbar-l">Capacity to love an 11-book series</p><div class="tbar"><div class="tbar-f" data-w="100"></div></div></div>
+      <p class="dsec">Classified Abilities — Click Each to Reveal</p>
+      <div class="dfield"><span class="dkey">Primary Ability</span><span class="dval red" onclick="revD(this)">Makes everyone around her feel like the most important person in the room. Not a skill. A gift. The rarest kind.</span></div>
+      <div class="dfield"><span class="dkey">Secondary Ability</span><span class="dval red" onclick="revD(this)">Remembers things about people that they forgot about themselves. Uses it quietly, never to impress. Only to care.</span></div>
+      <div class="dfield"><span class="dkey">Tertiary Ability</span><span class="dval red" onclick="revD(this)">Says "Are yaar…" in exactly the right tone for any situation. Scientifically irreplicable. The Reestablishment is baffled.</span></div>
+      <div class="dfield"><span class="dkey">Hidden Ability</span><span class="dval red" onclick="revD(this)">Loves things with her whole entire self. Books. People. Moments. She doesn't do things halfway — and that is what makes her extraordinary.</span></div>
+      <div class="dfield"><span class="dkey">Threat to System</span><span class="dval red" onclick="revD(this)">She exists exactly as she is — unafraid to feel everything — and that alone is more revolutionary than any weapon we've encountered.</span></div>
+      <div class="dftr">REESTABLISHMENT DIRECTIVE — SECTOR 45 · EYES ONLY</div>
+    </div>
+    <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap">
+      <button class="btn" onclick="goBack()">↩ Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ THE LETTER ═══════════ -->
+<div class="screen" id="exp4letter">
+  <div id="exp6-inner">
+    <p class="e6-counter" id="e6counter"></p>
+    <div class="e6-paper" id="e6paper">
+      <div class="e6-ruled"></div>
+      <div class="e6-margin-line"></div>
+      <div class="e6-content" id="e6content"></div>
+    </div>
+    <div class="e6-nav" id="e6nav">
+      <button class="e6-nav-btn" id="e6prev" onclick="e6Prev()">◂ prev</button>
+      <div class="e6-prog-dots" id="e6dots"></div>
+      <button class="e6-nav-btn e6-next-btn" id="e6next" onclick="e6Next()">next ▸</button>
+    </div>
+    <div class="e6-final" id="e6final">
+      <div class="e6-final-line-wrap">
+        <p class="e6-final-pre" style="font-size:.6rem;letter-spacing:.5em;color:rgba(240,171,252,.35);margin-bottom:2.5rem">Urvashi Giri · 18 years · all 11 books</p>
+        <p class="e6-final-pre">You're my</p>
+        <p class="e6-final-big">favorite<br><em>story.</em></p>
+        <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.98rem;color:rgba(240,171,252,.45);margin-top:2.5rem;line-height:2.1;max-width:380px;margin-left:auto;margin-right:auto">And I read all eleven books<br>to understand why you love it.<br>Which means I read them<br>to understand <span style="color:rgba(244,114,182,.7)">you</span>.</p>
+      </div>
+      <div class="e6-final-btns">
+        <button class="btn primary" onclick="e6Reset()">Read Again</button>
+        <button class="btn" onclick="goBack()">↩ Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ HIDDEN ENDING ═══════════ -->
+<div class="screen" id="exp7">
+  <div style="max-width:640px;margin:0 auto;padding:8rem 2rem 6rem;position:relative;z-index:2">
+    <p class="e7eye">— You found it —</p>
+    <p class="e7l">This page wasn't meant to be found easily.</p>
+    <p class="e7l">It exists because you completed everything. Because you showed up for all of it.</p>
+    <p class="e7l">Just like you always show up.</p>
+    <p class="e7l pk">I've known you for 18 years, Urvashi. And I still think: this person is one of the best things that ever happened to me.</p>
+    <p class="e7l">Not because of anything grand. Because of the small things. The way you love what you love. The 'Are yaar.' The fact that you read 11 books and told everyone about it with zero shame.</p>
+    <p class="e7l">The fact that you are, in every version of yourself, exactly yourself. I don't know how you do it. I'm taking notes.</p>
+    <p class="e7final">Happy anniversary. 🖤</p>
+    <div style="margin-top:3rem;opacity:0;animation:fadeU .8s ease 6.5s forwards">
+      <button class="btn" onclick="goBack()">↩ Back to the Universe</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ══════════════════════════════
+// BG PARTICLES
+// ══════════════════════════════
+const cv=document.getElementById('bgc'),cx=cv.getContext('2d');
+let W,H,pts=[];
+function rsz(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+rsz();addEventListener('resize',rsz);
+function mkP(){return{x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:-Math.random()*.38-.05,l:Math.random(),d:Math.random()*.0012+.0004,r:Math.random()*1.1+.25,c:Math.random()<.4?'192,132,252':Math.random()<.5?'125,211,252':'255,255,255'}}
+for(let i=0;i<100;i++)pts.push(mkP());
+(function loop(){cx.clearRect(0,0,W,H);pts.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.l-=p.d;if(p.l<=0||p.y<-5)pts[i]=mkP();cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(${p.c},${p.l*.4})`;cx.fill()});requestAnimationFrame(loop)})();
+
+// ══════════════════════════════
+// CURSOR + SPARKS
+// ══════════════════════════════
+const dot=document.getElementById('cdot'),ring=document.getElementById('cring'),spark=document.getElementById('cspark');
+let mx=0,my=0,st=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+  ring.style.left=mx+'px';ring.style.top=my+'px';
+  if(++st%4===0)makeSpark(mx,my);
+});
+document.addEventListener('mousedown',()=>{ring.style.width='50px';ring.style.height='50px';ring.style.borderColor='rgba(216,180,254,.7)';for(let i=0;i<8;i++)makeSpark(mx,my,true)});
+document.addEventListener('mouseup',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(168,85,247,.5)'});
+document.querySelectorAll('button,.hcard,[onclick]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='46px';ring.style.height='46px';ring.style.borderColor='rgba(216,180,254,.75)'});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(168,85,247,.5)'});
+});
+function makeSpark(x,y,burst=false){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  const a=Math.random()*Math.PI*2,d=burst?Math.random()*28+8:Math.random()*10+2;
+  c.setAttribute('cx',x+Math.cos(a)*d);c.setAttribute('cy',y+Math.sin(a)*d);
+  c.setAttribute('r',Math.random()*1.8+.4);
+  const col=Math.random()<.5?'192,132,252':'125,211,252';
+  c.setAttribute('fill',`rgba(${col},.8)`);
+  spark.appendChild(c);
+  let op=.8,life=burst?22:12;
+  (function fa(){op-=.8/life;if(op<=0){try{spark.removeChild(c)}catch(e){}return}c.setAttribute('fill',`rgba(${col},${op})`);requestAnimationFrame(fa)})();
+}
+
+// ══════════════════════════════
+// OPENING CINEMATIC
+// ══════════════════════════════
+let cinSlide=0,cinTotal=5,cinTimer=null;
+function startCinema(){cinTimer=setInterval(advCin,6000);advCinDots()}
+function advCin(){
+  const cur=document.getElementById('cs'+cinSlide);
+  if(cur)cur.classList.remove('active');
+  cinSlide++;
+  if(cinSlide>=cinTotal){clearInterval(cinTimer);endCinema();return}
+  const next=document.getElementById('cs'+cinSlide);
+  if(next)next.classList.add('active');
+  advCinDots();
+}
+function advCinDots(){
+  for(let i=0;i<cinTotal;i++){const d=document.getElementById('cdot'+i);if(d){d.classList.remove('lit');if(i===cinSlide)d.classList.add('lit')}}
+}
+function skipCinema(){clearInterval(cinTimer);endCinema()}
+function endCinema(){
+  const c=document.getElementById('cinema');
+  c.classList.add('out');
+  setTimeout(()=>{c.style.display='none';document.getElementById('mono').style.display='block'},900);
+}
+startCinema();
+
+// ══════════════════════════════
+// FRAME OBJECTS + QUOTE POPUP
+// ══════════════════════════════
+const frameObjs=[
+  {sym:'📖',label:'notebook',x:'3%',y:'12%',dur:'7s',delay:'0s',rot:'-5deg',bob:'-10px'},
+  {sym:'🪶',label:'feather',x:'6%',y:'35%',dur:'9s',delay:'1s',rot:'15deg',bob:'-7px'},
+  {sym:'⚡',label:'lightning',x:'2%',y:'58%',dur:'6s',delay:'2s',rot:'0deg',bob:'-12px'},
+  {sym:'🗝️',label:'key',x:'5%',y:'78%',dur:'8s',delay:'.5s',rot:'-10deg',bob:'-8px'},
+  {sym:'✉️',label:'letter',x:'92%',y:'10%',dur:'7s',delay:'1.5s',rot:'5deg',bob:'-9px'},
+  {sym:'🌑',label:'moon',x:'95%',y:'30%',dur:'10s',delay:'0s',rot:'0deg',bob:'-6px'},
+  {sym:'🔮',label:'orb',x:'91%',y:'52%',dur:'8s',delay:'2s',rot:'0deg',bob:'-11px'},
+  {sym:'🌿',label:'vine',x:'94%',y:'72%',dur:'6s',delay:'3s',rot:'20deg',bob:'-8px'},
+  {sym:'💜',label:'heart',x:'3%',y:'93%',dur:'9s',delay:'4s',rot:'-8deg',bob:'-7px'},
+  {sym:'🩸',label:'drop',x:'93%',y:'90%',dur:'7s',delay:'2.5s',rot:'0deg',bob:'-10px'},
+  {sym:'⚔️',label:'sword',x:'48%',y:'3%',dur:'8s',delay:'1s',rot:'-15deg',bob:'-9px'},
+  {sym:'🌹',label:'rose',x:'52%',y:'95%',dur:'9s',delay:'3s',rot:'5deg',bob:'-8px'},
+];
+const objQuotes=[
+  {text:"I have lived my entire life in shades of grey and you are the first color I have ever seen.",src:"Warner · Shatter Me"},
+  {text:"You're stronger than you think. I've seen what you're capable of.",src:"Warner · Unravel Me"},
+  {text:"I want to be the kind of person you can trust. I'm not sure I know how yet.",src:"Warner · Unravel Me"},
+  {text:"People aren't born good or bad. They're taught to be one or the other.",src:"Warner · Unravel Me"},
+  {text:"I don't want to be your enemy, Juliette. I never did.",src:"Warner · Shatter Me"},
+  {text:"You are not a weapon. You are a girl who has been made to feel like one.",src:"Warner · Ignite Me"},
+  {text:"I see you. I have always seen you.",src:"Warner · Unravel Me"},
+  {text:"The world is not kind to people like us. So we must be kind to each other.",src:"Warner · Restore Me"},
+  {text:"I have spent my entire life being told what to feel. I refuse to do that to you.",src:"Warner · Ignite Me"},
+  {text:"You make me want to be better. That is not a small thing.",src:"Warner · Ignite Me"},
+  {text:"I am not asking you to forgive me. I am asking you to let me try.",src:"Warner · Unravel Me"},
+  {text:"She is not broken. She is forged. There is a difference.",src:"Warner · Restore Me"},
+  {text:"I would burn the world down to keep you in it.",src:"Warner · Defy Me"},
+  {text:"You deserve someone who loves all the things about you that the world calls flaws.",src:"Warner · Ignite Me"},
+  {text:"Power is not something you take. It is something you are.",src:"Warner · Ignite Me"},
+  {text:"I have a curse. My touch destroys. My touch can kill.",src:"Juliette · Shatter Me"},
+  {text:"I am not a weapon. I am a choice.",src:"Juliette · Ignite Me"},
+  {text:"I used to think I was broken. Now I know I was just unfinished.",src:"Juliette · Restore Me"},
+  {text:"264 days. No sunlight. No voices. Just silence and the sound of my thoughts.",src:"Juliette · Shatter Me"},
+  {text:"I am more than what they say I am. I am made of more.",src:"Juliette · Shatter Me"},
+  {text:"Hope is the most powerful weapon of all.",src:"Juliette · Imagine Me"},
+  {text:"She stopped asking for permission to exist.",src:"Narrator · Ignite Me"},
+  {text:"You did not break me. You built me.",src:"Juliette · Restore Me"},
+  {text:"Kenji Kishimoto is many things, but a liar is not one of them.",src:"Kenji · Unravel Me"},
+  {text:"The system is built to make you disappear. Existing loudly is the revolution.",src:"Kenji · Ignite Me"},
+  {text:"Even broken things can bloom.",src:"Shatter Me Universe"},
+  {text:"We're still being written.",src:"Shatter Me Universe"},
+  {text:'"Go to hell, Kishimoto." "I\'m right behind you, bro."',src:"Warner & Kenji · Restore Me"},
+  {text:"I'll buy you a balloon the minute the world stops shitting itself.",src:"Kenji · Shatter Me"},
+  {text:"It's always 'Shut up, Kenji.' 'Go to sleep, Kenji.' 'No one wants to see you naked, Kenji.' When I know for a fact that there are thousands of people who would love to see me naked.",src:"Kenji · Shatter Me"},
+  {text:"Ignite, my love. Ignite.",src:"Ignite Me"},
+  {text:"You should get a dog, love. I hear they share much the same qualities.",src:"Warner · Shatter Me"},
+  {text:"I understand. Does she help you sound out the big words?",src:"Aaron Warner · Shatter Me"},
+  {text:"Only those who cannot express themselves intelligently would resort to such crude substitutions in vocabulary.",src:"Aaron Warner · Shatter Me"},
+  {text:"No matter how many times they wiped their memories, Aaron always fell in love with Ella.",src:"Delalieu · Defy Me"},
+];
+let lastQuoteIdx=-1;
+const fo=document.getElementById('frame-objects');
+frameObjs.forEach(o=>{
+  const el=document.createElement('div');
+  el.className='fobj';el.textContent=o.sym;el.title=o.label;
+  el.style.cssText=`left:${o.x};top:${o.y};--dur:${o.dur};--delay:${o.delay};--rot:${o.rot};--bob:${o.bob}`;
+  el.addEventListener('click',e=>{e.stopPropagation();showQuote()});
+  fo.appendChild(el);
+});
+function showQuote(){
+  let idx;do{idx=Math.floor(Math.random()*objQuotes.length)}while(idx===lastQuoteIdx);
+  lastQuoteIdx=idx;
+  const q=objQuotes[idx];
+  document.getElementById('quote-popup-text').textContent=q.text;
+  document.getElementById('quote-popup-src').textContent='— '+q.src;
+  document.getElementById('quote-popup').classList.add('show');
+  clearTimeout(quoteTimer);quoteTimer=setTimeout(closeQuote,5000);
+}
+let quoteTimer;
+function closeQuote(){document.getElementById('quote-popup').classList.remove('show')}
+
+// ══════════════════════════════
+// LIVE MONOLOGUE
+// ══════════════════════════════
+const monoSets=[
+  ["I have a curse.","My touch destroys.","They said so."],
+  ["264 days.","No voices.","Just my own thoughts."],
+  ["~~I am nothing~~","I am everything","they were afraid of."],
+  ["He looked at me","like I was human.","That's new."],
+  ["18 years.","18 chapters.","Still being written."],
+  ["I am not insane.","I am not dangerous.","I am becoming."],
+  ["Warner sees me.","Kenji makes me laugh.","I choose myself."],
+];
+let monoIdx=0;
+function updateMono(){
+  const s=monoSets[monoIdx%monoSets.length];
+  ['m1','m2','m3'].forEach((id,i)=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.classList.remove('strike');
+    if(s[i]&&s[i].includes('~~')){el.innerHTML=s[i].replace(/~~(.+?)~~/g,'$1');el.classList.add('strike')}
+    else el.textContent=s[i]||'';
+  });
+  monoIdx++;
+}
+updateMono();setInterval(updateMono,4500);
+
+// ══════════════════════════════
+// MUSIC — Web Audio ambient drone
+// ══════════════════════════════
+let audioCtx=null,musicPlaying=false;
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  const master=audioCtx.createGain();
+  master.gain.setValueAtTime(0,audioCtx.currentTime);
+  master.connect(audioCtx.destination);
+  window._mMaster=master;
+  [[55,.018,'sawtooth'],[82.5,.015,'sawtooth'],[110,.022,'sine'],[138,.018,'sine'],[165,.015,'sine'],[220,.012,'sine']].forEach(([freq,vol,type])=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+    o.type=type;o.frequency.value=freq;
+    f.type='lowpass';f.frequency.value=500;f.Q.value=1.2;
+    g.gain.value=vol;
+    o.connect(f);f.connect(g);g.connect(master);o.start();
+  });
+  const sh=audioCtx.createOscillator(),shg=audioCtx.createGain(),lfo=audioCtx.createOscillator(),lfog=audioCtx.createGain();
+  sh.frequency.value=880;shg.gain.value=0.006;
+  lfo.frequency.value=0.12;lfog.gain.value=0.004;
+  lfo.connect(lfog);lfog.connect(shg.gain);
+  sh.connect(shg);shg.connect(master);sh.start();lfo.start();
+}
+function toggleMusic(){
+  if(!audioCtx){initAudio();musicPlaying=true;}
+  else musicPlaying=!musicPlaying;
+  const m=window._mMaster;if(!m)return;
+  const t=audioCtx.currentTime;
+  m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);
+  if(musicPlaying)m.gain.linearRampToValueAtTime(0.65,t+2.5);
+  else m.gain.linearRampToValueAtTime(0,t+1.5);
+  const btn=document.getElementById('music-btn');
+  const icon=document.getElementById('music-icon');
+  const lbl=document.getElementById('music-label');
+  if(musicPlaying){btn.classList.add('playing');icon.textContent='♫';lbl.textContent='playing'}
+  else{btn.classList.remove('playing');icon.textContent='♪';lbl.textContent='ambient'}
+}
+
+// ══════════════════════════════
+// SILENCE + BREAKDOWN SYSTEM
+// ══════════════════════════════
+function enterSilence(){
+  document.body.classList.add('silence');
+  if(window._mMaster&&audioCtx){
+    const t=audioCtx.currentTime;
+    window._mMaster.gain.cancelScheduledValues(t);
+    window._mMaster.gain.setValueAtTime(window._mMaster.gain.value,t);
+    window._mMaster.gain.linearRampToValueAtTime(0,t+2);
+  }
+}
+function exitSilence(){
+  document.body.classList.remove('silence');
+  if(window._mMaster&&audioCtx&&musicPlaying){
+    const t=audioCtx.currentTime;
+    window._mMaster.gain.cancelScheduledValues(t);
+    window._mMaster.gain.setValueAtTime(0,t);
+    window._mMaster.gain.linearRampToValueAtTime(0.65,t+3);
+  }
+}
+function triggerBreakdown(onDone){
+  enterSilence();
+  const bd=document.getElementById('breakdown');
+  bd.classList.add('active');
+  window._breakdownCallback=onDone||null;
+}
+function endBreakdown(){
+  const bd=document.getElementById('breakdown');
+  bd.classList.remove('active');
+  exitSilence();
+  if(window._breakdownCallback){window._breakdownCallback();window._breakdownCallback=null}
+}
+
+// ══════════════════════════════
+// NAVIGATION
+// ══════════════════════════════
+const completed=new Set();
+let screenHistory=['home'];
+const ov=document.getElementById('pgov');
+
+function go(id){
+  ov.classList.add('on');
+  setTimeout(()=>{
+    document.querySelectorAll('.screen,#home').forEach(s=>s.classList.remove('active'));
+    if(id==='home'){document.getElementById('home').classList.add('active');document.getElementById('backBtn').classList.remove('show')}
+    else{
+      const el=document.getElementById(id);if(el)el.classList.add('active');
+      document.getElementById('backBtn').classList.add('show');
+      window.scrollTo(0,0);
+      if(!screenHistory.length||screenHistory[screenHistory.length-1]!==id)screenHistory.push(id);
+      if(id==='exp4')initDossier();
+      if(id==='exp4letter')initE6();
+    }
+    ov.classList.remove('on');
+  },480);
+}
+function goHome(){screenHistory=['home'];go('home')}
+function goBack(){
+  if(screenHistory.length>1){
+    screenHistory.pop();
+    const prev=screenHistory[screenHistory.length-1];
+    ov.classList.add('on');
+    setTimeout(()=>{
+      document.querySelectorAll('.screen,#home').forEach(s=>s.classList.remove('active'));
+      if(prev==='home'){document.getElementById('home').classList.add('active');document.getElementById('backBtn').classList.remove('show')}
+      else{const el=document.getElementById(prev);if(el)el.classList.add('active');document.getElementById('backBtn').classList.add('show');window.scrollTo(0,0)}
+      ov.classList.remove('on');
+    },480);
+  } else goHome();
+}
+function goE7(){if(completed.size>=2){screenHistory.push('exp7');go('exp7')}}
+function markDone(id){
+  completed.add(id);
+  const c=document.getElementById('c-'+id);if(c)c.classList.add('done');
+  if(completed.size>=2)document.getElementById('e7lock').classList.add('unlocked');
+}
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('home').classList.add('active');
+  initE6();
+});
+
+// ══════════════════════════════
+// THE REESTABLISHMENT DOSSIER
+// ══════════════════════════════
+function initDossier(){
+  setTimeout(()=>{document.querySelectorAll('.tbar-f').forEach(b=>{b.style.width=b.dataset.w+'%'})},600);
+  setTimeout(()=>markDone('exp4'),3000);
+}
+function revD(el){if(!el.classList.contains('rev'))el.classList.add('rev')}
+
+// ══════════════════════════════
+// THE LETTER — JOURNAL PAGES
+// ══════════════════════════════
+const e6Pages=[
+  [
+    {t:'small',h:'Something I need to tell you.'},
+    {t:'large bold',h:'This wasn\'t just a game.'},
+    {t:'normal',h:'It was me <span class="e6-hl">really</span> trying to understand'},
+    {t:'normal',h:'something you love.'},
+    {t:'space-before normal',h:'Because the way you love things…'},
+    {t:'normal',h:'is <span class="e6-strike">quiet</span> <span class="e6-strike">small</span> <span class="e6-strike">ordinary</span>'},
+    {t:'large pink',h:'never small.'},
+    {t:'normal',h:'<span class="e6-hl">(It\'s 11 fucking books long.)</span>'},
+  ],
+  [
+    {t:'normal',h:'So I <span class="e6-strike">skimmed it</span> <span class="e6-strike">read a summary</span>'},
+    {t:'normal',h:'<span class="e6-hl">really tried to read it.</span>'},
+    {t:'space-before normal',h:'Every chaotic thought.'},
+    {t:'normal',h:'Every broken line.'},
+    {t:'normal',h:'Every moment that didn\'t make sense'},
+    {t:'normal pink',h:'until it suddenly did.'},
+  ],
+  [
+    {t:'normal',h:'And somewhere in between those pages…'},
+    {t:'normal',h:'I <span class="e6-strike">finished the book</span>'},
+    {t:'large',h:'stopped reading it <span class="e6-hl">for me.</span>'},
+    {t:'space-before small electric',h:'I started reading it for you.'},
+  ],
+  [
+    {t:'normal',h:'I wanted to understand'},
+    {t:'normal',h:'why this meant something to <span class="e6-hl">you</span>.'},
+    {t:'space-before normal',h:'What you saw in it.'},
+    {t:'normal',h:'What you felt in it.'},
+    {t:'normal',h:'The parts that stayed with <span class="e6-hl">you</span>'},
+    {t:'normal pink',h:'even after the book was over.'},
+    {t:'space-before small',h:'(next page — no more UI)'},
+  ],
+  [
+    {t:'large bold',h:'Because <span class="e6-hl">you</span> matter to me.'},
+    {t:'space-before normal',h:'Even the way you say'},
+    {t:'large pink indent',h:'"Are yaar…"'},
+    {t:'normal',h:'no matter <span class="e6-strike">how ridiculous I am</span> what I do—'},
+    {t:'normal',h:'I think I understand it'},
+    {t:'normal',h:'a little better now.'},
+    {t:'space-before small',h:'(Still unfair, by the way.)'},
+  ],
+  [
+    {t:'normal',h:'I didn\'t do this because I <span class="e6-strike">had to</span>.'},
+    {t:'space-before normal',h:'I did it because'},
+    {t:'large',h:'you\'re someone worth <span class="e6-hl">understanding</span>.'},
+    {t:'space-before normal',h:'And if there\'s a story you love,'},
+    {t:'normal',h:'I want to be close enough to it'},
+    {t:'normal pink',h:'to understand why.'},
+  ],
+  'final'
+];
+
+let e6Idx=0;
+function initE6(){
+  e6Idx=0;
+  const realPages=e6Pages.filter(p=>p!=='final').length;
+  const dotsEl=document.getElementById('e6dots');
+  dotsEl.innerHTML='';
+  for(let i=0;i<realPages;i++){
+    const d=document.createElement('div');d.className='e6-pd';d.id='e6pd'+i;
+    dotsEl.appendChild(d);
+  }
+  e6Show(0);
+}
+function e6Show(idx){
+  const pg=e6Pages[idx];
+  document.getElementById('e6final').classList.remove('show');
+  document.getElementById('e6final').style.display='none';
+  document.getElementById('e6paper').style.display='block';
+  document.getElementById('e6nav').style.display='flex';
+
+  const realPages=e6Pages.filter(p=>p!=='final').length;
+  document.getElementById('e6counter').textContent=`Page ${idx+1} of ${realPages}`;
+
+  const cont=document.getElementById('e6content');
+  cont.innerHTML='';
+  pg.forEach(line=>{
+    const el=document.createElement('span');
+    const types=line.t.split(' ');
+    el.className='e6-line';
+    types.forEach(tp=>{
+      if(tp==='normal'){}
+      else if(tp==='large')el.classList.add('large');
+      else if(tp==='small')el.classList.add('small');
+      else if(tp==='bold')el.classList.add('bold');
+      else if(tp==='pink')el.classList.add('pink');
+      else if(tp==='electric')el.classList.add('electric');
+      else if(tp==='indent')el.classList.add('indent');
+      else if(tp==='space-before')el.classList.add('space-before');
+    });
+    el.innerHTML=line.h;
+    cont.appendChild(el);
+  });
+
+  document.querySelectorAll('.e6-pd').forEach((d,i)=>{
+    d.classList.remove('lit','cur');
+    if(i<idx)d.classList.add('lit');
+    if(i===idx)d.classList.add('cur');
+  });
+
+  document.getElementById('e6prev').disabled=(idx===0);
+  const nextBtn=document.getElementById('e6next');
+  nextBtn.textContent=idx===realPages-1?'final page ▸':'next ▸';
+}
+function e6Next(){
+  const realPages=e6Pages.filter(p=>p!=='final').length;
+  if(e6Idx<realPages-1){
+    e6Idx++;
+    if(e6Idx===4){
+      triggerBreakdown(()=>e6Show(e6Idx));
+    } else {
+      e6Show(e6Idx);
+    }
+  } else {
+    document.getElementById('e6paper').style.display='none';
+    document.getElementById('e6nav').style.display='none';
+    document.getElementById('e6counter').textContent='';
+    const fin=document.getElementById('e6final');
+    fin.style.display='block';fin.classList.add('show');
+    markDone('exp6');
+  }
+}
+function e6Prev(){if(e6Idx>0){e6Idx--;e6Show(e6Idx)}}
+function e6Reset(){e6Idx=0;e6Show(0);document.getElementById('e6final').classList.remove('show');document.getElementById('e6final').style.display='none';document.getElementById('e6paper').style.display='block';document.getElementById('e6nav').style.display='flex';document.getElementById('e6counter').textContent='Page 1 of 6'}
+
+</script>
+</body>
+</html>
